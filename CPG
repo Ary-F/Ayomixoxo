@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Access Bank Credit Policy — Master Multi-Section Live MCQ Dashboard</title>
+  <style>
+    :root {
+      --navy: #0b2e6b;
+      --amber: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --green-bg: #dcfce7;
+      --green-bd: #16a34a;
+      --green-tx: #14532d;
+      --red-bg: #fee2e2;
+      --red-bd: #dc2626;
+      --red-tx: #7f1d1d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+    }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .title-row h1 { margin: 0; font-size: 1.12rem; font-weight: 700; }
+    .sec-select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: #154291;
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(85px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.1rem; font-weight: 800; display: block; }
+    .stat-lbl { font-size: 0.7rem; opacity: 0.88; text-transform: uppercase; letter-spacing: 0.04em; }
+    .progress-wrap { background: rgba(255,255,255,0.2); height: 8px; border-radius: 999px; overflow: hidden; }
+    .progress-fill { background: #f59e0b; height: 100%; width: 0%; transition: width 0.25s ease; }
+    .container {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 16px 40px;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .sidebar {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+      position: sticky;
+      top: 155px;
+      max-height: calc(100vh - 175px);
+      overflow-y: auto;
+    }
+    .sidebar h2 {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #f8fafc; }
+    .btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn.warn { border-color: #f59e0b; color: #b45309; }
+    .nav-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .nav-pill {
+      padding: 5px 0;
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+    .nav-pill.correct { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
+    .nav-pill.wrong { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+    .q-list { display: flex; flex-direction: column; gap: 16px; }
+    .q-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+      border-left: 5px solid var(--navy);
+    }
+    .q-card.done-correct { border-left-color: var(--green-bd); }
+    .q-card.done-wrong { border-left-color: var(--red-bd); }
+    .q-meta { font-size: 0.74rem; font-weight: 700; color: var(--amber); text-transform: uppercase; margin-bottom: 4px; }
+    .q-text { font-size: 0.98rem; font-weight: 700; margin: 0 0 12px; color: #0f172a; }
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--navy); background: #f8fafc; }
+    .opt-btn:disabled { cursor: default; }
+    .opt-letter { font-weight: 800; color: var(--navy); min-width: 20px; }
+    .opt-btn.is-correct { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); font-weight: 600; }
+    .opt-btn.is-wrong { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+    .feedback { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 0.86rem; display: none; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #f0fdf4; border: 1px solid #86efac; color: var(--green-tx); }
+    .feedback.bad { background: #fef2f2; border: 1px solid #fca5a5; color: var(--red-tx); }
+    @media (max-width: 820px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <h1>Access Bank Credit Policy Guide — Master Hard MCQ Dashboard</h1>
+        <select id="sec-select" class="sec-select" onchange="changeSection()"></select>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="stat-val" id="st-total">0</span><span class="stat-lbl">In View</span></div>
+        <div class="stat-box"><span class="stat-val" id="st-ans">0</span><span class="stat-lbl">Answered</span></div>
+        <div class="stat-box"><span class="stat-val" id="st-ok">0</span><span class="stat-lbl">Correct</span></div>
+        <div class="stat-box"><span class="stat-val" id="st-bad">0</span><span class="stat-lbl">Wrong</span></div>
+        <div class="stat-box"><span class="stat-val" id="st-pct">0%</span><span class="stat-lbl">Accuracy</span></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-fill" id="prog-bar"></div></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <aside class="sidebar">
+      <h2>Controls</h2>
+      <div class="controls">
+        <button class="btn active" id="f-all" onclick="setFilter('all', this)">All</button>
+        <button class="btn" id="f-un" onclick="setFilter('unanswered', this)">Unanswered</button>
+        <button class="btn" id="f-bad" onclick="setFilter('wrong', this)">Wrong Only</button>
+      </div>
+      <div class="controls">
+        <button class="btn warn" onclick="shuffleView()">Shuffle</button>
+        <button class="btn warn" onclick="resetCurrentSection()">Reset View</button>
+      </div>
+      <h2>Question Map</h2>
+      <div class="nav-grid" id="nav-grid"></div>
+    </aside>
+
+    <section class="q-list" id="q-list"></section>
+  </main>
+
+<script>
+const QUESTIONS = [
+  // ================= SECTION 1: OWNERSHIP, APPROVALS & VERSION CONTROL (15 Qs) =================
+  { section: "Section 1: Ownership & Version Control", sub: "1.1 Introduction", q: "Under Section 1.1, apart from acquainting themselves with Access Bank's Credit Policy, which three specific Nigerian regulatory frameworks must all personnel with lending responsibilities know?", opts: ["Nigerian maritime, labor, and environmental regulations", "Nigerian banking, accounting, and tax regulations", "Nigerian capital market, insurance, and pension regulations", "Nigerian immigration, customs, and corporate affairs regulations"], ans: 1, exp: "Section 1.1 (p. 12) states all lending personnel must acquaint themselves with the Bank's Credit Policy as well as Nigerian banking, accounting, and tax regulations." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.2 Ownership", q: "With whom does the ownership of the Credit Risk Management Policy Guide (CPG) rest, and what is their core duty across the bank?", opts: ["The Managing Director; approving all retail loans", "The Chief Risk Officer (CRO); implementing the policy and guiding businesses/support functions to identify, measure, monitor, and control credit risk in the bank's book", "The Head of Credit Governance; drafting quarterly Board extracts", "The Group Internal Auditor; conducting daily loan monitoring"], ans: 1, exp: "Section 1.2 (p. 12) vests ownership in the Chief Risk Officer (CRO), responsible for bank-wide implementation and guiding units on credit risk in the bank's book." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.3 Document Owner", q: "Who is listed as the undersigned Document Owner responsible for ensuring policy review in line with the Policy approvals, broadcast, and administration framework (July 2023)?", opts: ["Roosevelt Ogbonna, MD/CEO", "Adeola Orimoloye, Team Member Credit Governance", "Gregory Jobome, ED Risk Management Division", "Edmund Otaigbe, Head Credit Governance"], ans: 2, exp: "Page 13 identifies Gregory Jobome (ED, Risk Management Division) as the Document Owner for Version 12.0 (July 2023)." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.4 Revision History", q: "What was the title of Volume 4.0 prepared by Inyang Nsikan in October 2015?", opts: ["Access Bank Credit Policy Manual", "Credit Risk Management Policy and Portfolio Plan", "Enterprise Risk Management & Lending Guide", "Consolidated Banking Book Credit Guide"], ans: 1, exp: "The Revision History table (p. 13) lists Version 4.0 (October 2015) by Inyang Nsikan as 'Credit Risk Management Policy and Portfolio Plan'." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.4 Revision History", q: "Which specific milestone occurred in Version 6.0 (February 2019), prepared by Jumoke Akande?", opts: ["Integration of IFRS 9 impairment rules", "Alignment with Basel 3 requirements", "Consolidation of Access and Diamond Credit policies", "Updates arising from the new Holding Company structure"], ans: 2, exp: "Version 6.0 (Feb 2019, p. 13) consolidated Access Bank and Diamond Bank credit policies." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.4 Revision History", q: "Who prepared Version 8.0 (August 2020), Version 9.0 (June 2021), and Version 10.0 (October 2021), and what triggered Version 10.0?", opts: ["Samuel Oladimeji; CBN Prudential Guidelines 2020", "Benjamin Uzoka; requirements of Basel 3", "Jumoke Akande; Diamond Bank merger", "Adeola Orimoloye; Holding Company transition"], ans: 1, exp: "Page 13 shows Benjamin Uzoka prepared versions 8.0, 9.0, and 10.0, with Version 10.0 (Oct 2021) updating the policy for Basel 3 requirements." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.4 Revision History", q: "What specific structural change drove Version 11.0 (May 2022) prepared by Adeola Orimoloye?", opts: ["Adoption of the Global Standing Instruction (GSI)", "Updates arising from the new Holding Company structure", "Introduction of Digital Lending and Green Bonds", "Addition of the Mining framework in South Africa"], ans: 1, exp: "Page 13 notes Version 11.0 (May 2022) updated the policy with changes arising from the new Holding Company structure." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.4 Revision History", q: "How does the Revision History describe the purpose of Version 12.0 (July 2023)?", opts: ["Complete reproduction due to fundamental strategy change", "Consolidation of African subsidiary policies", "To update the policy with slight additions/modifications to enhance the credit risk management process and bring it in tune with current practice", "To introduce CBN's CACS and NIRSAL programs for the first time"], ans: 2, exp: "Version 12.0 (July 2023, p. 13) by Adeola Orimoloye was to update the policy with slight additions/modifications to enhance the CRM process and align with current practice." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.5 Document Reviewers", q: "In the Document Reviewers table (Page 14), who held the designation 'Group Head, Credit Risk Management'?", opts: ["Paul Asiemo", "Adesoji Olasoko", "Edmund Otaigbe", "Femi Jaiyeola"], ans: 1, exp: "Page 14 lists Adesoji Olasoko as Group Head, Credit Risk Management (Paul Asiemo = Market Risk & Analytics; Edmund Otaigbe = Credit Governance; Femi Jaiyeola = Conduct & Compliance)." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.5 Document Reviewers", q: "Which two compliance-related roles are separately listed among the 14 Document Reviewers on Page 14?", opts: ["Unit Head Global Advisory Compliance (Joseph Osogbue), Head Head Office Compliance (Babatunde Aro), plus Group Head Conduct & Compliance (Femi Jaiyeola)", "Chief Compliance Officer only and External Auditor", "CBN Compliance Examiner and Legal Counsel", "Regional Compliance Head and Subsidiary MD"], ans: 0, exp: "Page 14 includes Joseph Osogbue (Unit Head, Global Advisory Compliance), Babatunde Aro (Head, Head Office Compliance), and Femi Jaiyeola (Group Head, Conduct & Compliance)." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.5 Document Reviewers", q: "Who served as 'Group Head, Corporate Counsel' and 'Head, Group Internal Audit' on the Page 14 reviewer list?", opts: ["Sunmbo Olatunji and Virginie Nowak", "Robert Imowo and Omobola Faleye", "Christiana Akinde and Babatunde Aro", "Adeola Orimoloye and Gregory Jobome"], ans: 1, exp: "Page 14 lists Robert Imowo as Group Head, Corporate Counsel and Omobola Faleye as Head, Group Internal Audit." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.1 Scope of Personnel", q: "Which full sequence of credit activities is explicitly highlighted in Section 1.1 as requiring acceptable staff behaviour and practices?", opts: ["Marketing, pricing, and write-off only", "Credit creation, processing, availment, monitoring, control, and recovery activities", "Deposit mobilization, teller operations, and FX trading", "Loan syndication and capital raising only"], ans: 1, exp: "Section 1.1 (p. 12) highlights acceptable behaviour for all personnel involved in credit creation, processing, availment, monitoring, control, and recovery activities." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.4 Revision History", q: "Which version updated the policy specifically with 'recent regulatory provisions, provide clarity and bring it in tune with current practice' in August 2020?", opts: ["Version 7.0", "Version 8.0", "Version 9.0", "Version 11.0"], ans: 1, exp: "Page 13 shows Version 8.0 (August 2020) by Benjamin Uzoka served that exact purpose." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.5 Document Reviewers", q: "Which three functions/divisions represented by Sunmbo Olatunji, Virginie Nowak, and Paul Asiemo reviewed the CPG?", opts: ["Treasury, Customer Experience, and Market Risk & Analytics", "Legal, Human Resources, and Retail Banking", "Commercial Banking, Agriculture, and IT", "Corporate Finance, Audit, and Risk Quality Assurance"], ans: 0, exp: "Page 14 lists Sunmbo Olatunji (Group Treasurer), Virginie Nowak (Group Head, Customer Experience), and Paul Asiemo (Group Head, Market Risk & Analytics)." },
+  { section: "Section 1: Ownership & Version Control", sub: "1.2 Ownership", q: "Under Section 1.2, what is the CRO's specific relationship with businesses and support functions regarding credit risk?", opts: ["Replacing relationship managers during client negotiations", "Guiding and assisting businesses and support functions to identify, measure, monitor, and control credit risk in the bank's book", "Approving all facility waivers without MCC involvement", "Delegating policy ownership to each SBU Head"], ans: 1, exp: "Section 1.2 (p. 12) states the CRO guides and assists businesses and support functions to identify, measure, monitor, and control Credit risk in the bank's book." },
+
+  // ================= SECTION 2: OBJECTIVES, SCOPE, PURPOSE & REVIEW (20 Qs) =================
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.1 Core Objective", q: "How does Section 2.1 define the Core Objective of the Credit Risk Management Policy Guide?", opts: ["Achieving maximum market share regardless of asset quality", "Enabling maximization of returns on the bank's credit risk portfolio from a risk-adjusted perspective via robust CRM systems", "Eliminating all non-performing loans by banning risky industries", "Replacing CBN prudential rules with internal bank discretion"], ans: 1, exp: "Section 2.1 (p. 15) defines the core objective as maximizing returns on the credit risk portfolio from a risk-adjusted perspective through robust CRM systems." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.1 Core Objective", q: "Which five components make up the robust Credit Risk Management Systems listed in Section 2.1?", opts: ["Origination, Underwriting, Syndication, Securitization, Write-off", "Risk Identification, Risk Measurement, Setting of Exposure & Risk Limits, Risk Monitoring & Control, and Reporting of Credit Risk in the Banking Book", "Marketing, Legal Review, Collateral Valuation, GSI, and Audit", "Target Market, Risk Rating, Offer Letter, Drawdown, and Recovery"], ans: 1, exp: "Section 2.1 (p. 15) lists Risk Identification, Risk Measurement, Setting of Exposure & Risk Limits, Risk Monitoring & Control, and Reporting of Credit Risk in the Banking Book." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.2 Supporting Objectives", q: "Notice the subtle distinction between Sections 2.1 and 2.2: Which books are covered by the Supporting Objective on regulatory compliance with CBN, Basel standards, and international best practices?", opts: ["Banking Book only", "Trading Book only", "Both the Banking and Trading Book", "Off-balance sheet exposures only"], ans: 2, exp: "While Section 2.1/2.3/2.4 focus on the Banking Book, the final bullet of Section 2.2 (p. 15) explicitly states compliance in relation to Credit Risk exposures 'in the Banking and Trading Book'." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.2 Supporting Objectives", q: "According to Section 2.2, how should all staff respond to the Bank's risk management process once a strong credit risk culture is developed?", opts: ["With zero-risk avoidance", "With cost-effective actions", "By escalating every transaction to the Board", "By outsourcing all monitoring to external consultants"], ans: 1, exp: "Section 2.2 (p. 15) states all staff should actively participate and 'respond to them with cost effective actions'." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.3 Scope", q: "Which specific category of credit risk is explicitly mentioned as included within the Banking Book ambit in Section 2.3?", opts: ["Sovereign market-making risk", "Counterparty Credit Risk", "Equity underwriting price risk", "Cybersecurity operational risk"], ans: 1, exp: "Section 2.3 (p. 15) covers funded, non-funded, on and off-balance sheet exposures in the Banking Book including Counterparty Credit Risk." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.4 Coverage", q: "Which four Strategic Business Units (SBUs) are explicitly named under Section 2.4 Coverage?", opts: ["Wholesale Banking, Treasury, Digital Banking, and SMEs", "Corporate & Investment Banking, Commercial Banking, Retail Banking North, and Retail Banking South", "Institutional Banking, Public Sector, Personal Banking, and Private Banking", "Corporate Banking, Oil & Gas, Agriculture, and Real Estate"], ans: 1, exp: "Section 2.4 (p. 15) names Corporate & Investment Banking, Commercial Banking, Retail Banking North, and Retail Banking South." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.4 Coverage", q: "What is explicitly EXCLUDED from the coverage of the Credit Risk Policy under Section 2.4?", opts: ["Off-balance sheet letters of credit in the Banking Book", "Specialized lending and Sovereign exposures", "Exposures in the Trading Book that are subject to market risk capital charge under the Market Risk Policy", "Subsidiary commercial loans in Africa"], ans: 2, exp: "Section 2.4 (p. 16) excludes Trading Book exposures subject to market risk capital charge under the Bank's Market Risk Policy." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.5 Purpose", q: "From which overarching Bank document does the Credit Risk Management Policy Guide derive?", opts: ["The CBN Prudential Guidelines 2010", "The Bank's Enterprise Risk Management (ERM) Framework", "The Basel III Capital Accord", "The Corporate Governance Charter"], ans: 1, exp: "Section 2.5 (p. 16) states the Guide derives from the Bank's Enterprise Risk Management (ERM) Framework." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.5 Purpose", q: "Which of the following is NOT among the companion policies listed in Section 2.5 to be read in conjunction with this Guide?", opts: ["Policy on Cross Border supervision requirement", "Asset & Liability Management (ALM) Policy", "Anti Bribery and Corruption Manual", "Staff Recruitment and Compensation Policy"], ans: 3, exp: "Section 2.5 (p. 16) lists Market Risk, ALM, Operational Risk, E&S Risk, Country Risk, Cross Border supervision, Risk Appetite, AML/CFT, and Anti Bribery & Corruption Manual—not Staff Recruitment." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.6 Establishment", q: "Trace the exact approval chain for Credit Risk Management Policies under Section 2.6:", opts: ["CRO compiles -> MCC reviews & endorses -> BCC endorses -> Board of Directors approves (evidenced by Board Extract + MD signature)", "Head of Credit Governance -> MD approves -> MCC ratifies", "BCC drafts -> CRO signs -> CBN approves", "Business EDs draft -> CRO approves -> Shareholders ratify"], ans: 0, exp: "Section 2.6 (p. 17) states CRO compiles & presents to MCC -> endorses to BOD for approval through BCC -> evidenced by a Board Extract and MD's signature." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.6 Establishment", q: "In Section 2.6, what serves as the 'clearing house' for credit risk management issues emanating from or concerning the countries (subsidiaries)?", opts: ["The Country Managing Director's office", "The team responsible for subsidiaries credit risk in the Head Office", "The Board Credit Committee Secretariat", "The Central Bank of Nigeria Supervision Department"], ans: 1, exp: "Section 2.6 (p. 17) designates the team responsible for subsidiaries credit risk in the Head Office as the clearing house." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.6 Establishment", q: "What happens if a country/subsidiary needs to institute a local policy that is AT VARIANCE with Head Office policies?", opts: ["It is approved solely by the Country MD", "It is strictly banned in all circumstances", "It must be approved at the same level as required for Head Office policies", "It only requires verbal consent from the Regional Head of Credit Risk"], ans: 2, exp: "Section 2.6 (p. 17) states any local policy that is at variance to Head Office policies must be approved at the same level for the Head Office policies." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.6 Establishment", q: "If Head Office delegates the development of certain policies to subsidiaries under Section 2.6, how must those policies be approved?", opts: ["As local country procedures only", "As Head Office policies", "By the subsidiary's local audit committee only", "By the country central bank"], ans: 1, exp: "Section 2.6 (p. 17) states delegated policies developed by subsidiaries 'shall be approved as Head Office policies'." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.6 Establishment", q: "What is the exact four-part approval/endorsement requirement when a country originates an INDEPENDENT local policy (for an issue not specifically addressed in Head Office policies)?", opts: ["Approved by Country Head of CRM + Country MD, endorsed by Credit Risk Management Group Office, and approved by the Group MD", "Approved by Country Branch Manager + Group Head only", "Approved by Country Board + Local Regulator only", "Approved by Head of Risk Quality Assurance alone"], ans: 0, exp: "Section 2.6 (p. 17) requires approval by Country Head of CRM and Country MD, endorsement by Credit Risk Management (Group Office), and approval by the MD." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.6 Establishment", q: "Throughout the Guide, unless stated otherwise, how must any reference to the 'Head of Credit Risk Management' be interpreted?", opts: ["The Head of Credit Governance", "The Chief Risk Officer at the Head Office", "The Chairman of the Management Credit Committee", "The Senior Credit Analyst of each SBU"], ans: 1, exp: "Section 2.6 (p. 17) states any reference to Head of Credit Risk Management means the Chief Risk Officer at the Head Office except stated otherwise." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.6 Establishment", q: "While the Guide provides rules for prudent credit risk management, what two qualities does Section 2.6 explicitly expect all bank employees to exercise when creating and managing risk assets?", opts: ["Aggression and speed", "Creativity and good judgment", "Secrecy and strict obedience", "Caution and passivity"], ans: 1, exp: "Section 2.6 (p. 17) expects that 'creativity and good judgment shall be exercised by all bank employees'." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.7 Review", q: "How often must the Credit Risk Management Policy Guide be reviewed, and what triggers a complete reproduction of the entire document?", opts: ["Every 2 years; any change in interest rates", "At least annually; a fundamental change in direction and/or revision of the bank's risk management strategy", "Every 6 months; any update to the negative list", "Every 5 years; appointment of a new CRO"], ans: 1, exp: "Section 2.7 (p. 17-18): reviewed at least annually; a fundamental change in direction and/or revision of risk management strategy may require complete reproduction." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.8 Policy Changes", q: "Under Section 2.8, to whom must a written proposal for modifying or adding to any section of this Guide first be presented to ensure due process?", opts: ["The Managing Director", "The Head, Risk Quality Assurance", "The Company Secretary", "The Group Internal Auditor"], ans: 1, exp: "Section 2.8 (p. 18) requires written proposals to be presented to the Head, Risk Quality Assurance to ensure due process and evaluate revisions." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.8 Policy Changes", q: "How are approved amendments to the policy documented and inserted into the Guide?", opts: ["As verbal memos stored in Credit Admin", "As supplemental policies/procedures inserted as addenda after MCC review, BCC endorsement, BOD approval (Board Extract), and MD signature", "By emailing relationship managers directly without Board involvement", "As footnotes in the annual financial statements"], ans: 1, exp: "Section 2.8 (p. 18) details supplemental policies/procedures -> MCC -> BCC -> BOD (Board Extract) -> MD signature -> inserted as addenda to The Guide." },
+  { section: "Section 2: Objectives, Scope & Review", sub: "2.8.1 Designees", q: "Under Section 2.8.1 ('Others'), what is mandatory whenever an approval is given by a designee rather than the primary authority?", opts: ["A phone confirmation after disbursement", "The designation must be in writing and state the terms of designation (e.g., period covered, restrictions on powers)", "Approval by the Board Audit Committee", "A notarized affidavit from the customer"], ans: 1, exp: "Section 2.8.1 (p. 18) mandates that any designation must be in writing and state its terms (period covered, restrictions on powers, etc.)." },
+
+  // ================= SECTION 4: ORGANIZATION STRUCTURE, ROLES & RESPONSIBILITIES (40 Qs) =================
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.1 & 4.2 Levels", q: "Under Sections 4.1 and 4.2, at which three distinct levels are credit risk roles and responsibilities structured?", opts: ["Origination, Underwriting, and Collection", "Policy, Monitoring, and Operational", "Strategic, Tactical, and Legal", "Retail, Commercial, and Corporate"], ans: 1, exp: "Section 4.2 (p. 36) states roles and responsibilities are at three levels: Policy (BOD/BCC), Monitoring (MCC/CAC), and Operational (CRM dept/CRO)." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.1 Board of Directors", q: "How often must the Board of Directors review various types of credit exposure to ensure overall credit risk exposure remains prudent and consistent with available capital?", opts: ["Monthly", "Quarterly", "Semi-annually", "Annually"], ans: 1, exp: "Section 4.2.1.1 (p. 37) mandates 'quarterly review of various types of credit exposure' to keep risk consistent with available capital." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.1 Board of Directors", q: "Based on whose recommendation does the Board of Directors approve the Bank's overall risk tolerance in relation to credit risk?", opts: ["The Managing Director", "The Board Credit Committee Chairman", "The Chief Risk Officer", "The Group Treasurer"], ans: 2, exp: "Section 4.2.1.1 (p. 37) specifies the Board approves overall credit risk tolerance 'based on the recommendation of the Chief Risk Officer'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.1 Board of Directors", q: "Which of the following is a specific responsibility of the Board of Directors under Section 4.2.1.1?", opts: ["Conducting daily morning reviews of overdrawn OD accounts", "Approving credits beyond the authorized approval limits of the Board Credit Committee (BCC)", "Preparing Facility Approval Memoranda for SME clients", "Reviewing every individual customer call report"], ans: 1, exp: "Section 4.2.1.1 (p. 37): BOD is the highest authority and approves credits beyond the authorized approval limits of BCC." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.2 BCC", q: "Under delegated powers from the BOD, what two 'genuine reasons' justify the Board Credit Committee (BCC) approving changes to credit risk policy guidelines during the currency of an existing policy?", opts: ["Staff turnover and branch expansion", "Regulatory changes and unexpected changes in business scenario", "Competitor pricing discounts and marketing campaigns", "Annual bonus reviews and IT upgrades"], ans: 1, exp: "Section 4.2.1.2 (p. 38) specifies genuine reasons viz. 'regulatory changes and unexpected changes in business scenario'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.2 BCC", q: "On whose recommendation does the BCC approve credit risk management policies, assignment of credit approval authority, and changes to credit policy guidelines?", opts: ["Chief Risk Officer alone", "Management Credit Committee (MCC)", "Criticized Assets Committee (CAC)", "Group Internal Audit"], ans: 1, exp: "Section 4.2.1.2 (p. 38) specifies BCC approves these items 'on the recommendation of the Management Credit Committee (MCC)'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.2 BCC", q: "Which statement is true about BCC's relationship with Internal Audit and Credit Risk capital?", opts: ["BCC delegates capital adequacy monitoring entirely to Treasury", "BCC regularly monitors adequacy of Credit Risk capital based on the Bank's capital policy, and reviews Internal Audit issues impacting CRM to recommend actions to BOD", "BCC ignores Internal Audit reports unless NPLs exceed 10%", "BCC reports directly to MCC on audit issues"], ans: 1, exp: "Section 4.2.1.2 (p. 39) assigns BCC both regular monitoring of Credit Risk capital adequacy and reviewing Internal Audit issues for BOD recommendations." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.2.1 BCC Meetings", q: "What governs the composition of the BCC, how often must it meet, and who can convene a special BCC meeting?", opts: ["CBN Code; monthly; Managing Director", "Charter for Board Credit Committee; at least once quarterly; Chairman of the Committee", "BOFIA 2020; bi-weekly; Chief Risk Officer", "MCC Guidelines; annually; Company Secretary"], ans: 1, exp: "Section 4.2.1.2.1 (p. 39): governed by the Charter for BCC, meets at least once quarterly, and special meetings convened at instance of Chairman of the Committee." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.3 MCC", q: "What dual role does the Management Credit Committee (MCC) perform as the highest management approval body for credits?", opts: ["Deposit mobilization and Treasury trading", "Credit policy articulation and credit approval", "Internal audit and legal prosecution", "Collateral valuation and tax compliance"], ans: 1, exp: "Section 4.2.1.3 (p. 39) states MCC performs the dual role of credit policy articulation and credit approval." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.3 MCC", q: "Which statement accurately describes MCC's authority over credit risk rating models?", opts: ["MCC selects, evaluates, validates, and upgrades credit risk rating models based on inputs given by Credit Risk Management Department", "MCC is forbidden from evaluating rating models", "External auditors build and approve all rating models without MCC", "Only Retail Banking Group Heads validate corporate rating models"], ans: 0, exp: "Section 4.2.1.3 (p. 40) gives MCC responsibility to select, evaluate, validate, and upgrade credit risk rating models based on CRM Department inputs." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.4 MCC Composition", q: "Who serves as Chairman, Vice Chairman, and Secretariat of the Management Credit Committee (MCC)?", opts: ["Chairman: ED Risk; Vice Chairman: Group Head CRM; Secretariat: Legal Dept", "Chairman: MD/CEO; Vice Chairman: Deputy Managing Directors; Secretariat: Credit Governance Team", "Chairman: Board Chair; Vice Chairman: MD/CEO; Secretariat: Internal Audit", "Chairman: SBU ED; Vice Chairman: CRO; Secretariat: Credit Admin"], ans: 1, exp: "Section 4.2.1.4 (p. 40-41): MD/CEO = Chairman, DMDs = Vice Chairman, Credit Governance Team = Secretariat." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.4 MCC Attendance", q: "Which of the following officers sit IN ATTENDANCE at MCC meetings (rather than as core voting members)?", opts: ["MD/CEO and DMDs", "Head Group Conduct & Compliance, Group Head Internal Audit, Team leads/Unit Heads CRM, and one Legal officer nominated by Group Head", "Board Credit Committee members", "External credit bureau representatives"], ans: 1, exp: "Section 4.2.1.4 (p. 40-41) distinguishes core members from officers sitting in attendance (Conduct & Compliance, Internal Audit, CRM Unit Heads, Legal rep, Credit Governance, other Group/Zonal/Sector Heads, Lending Officers)." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.4 MCC Quorum", q: "What constitutes a valid QUORUM for an MCC meeting?", opts: ["MD/CEO and any one Business Group Head", "Chairman or Vice Chairman, the Secretary, a Legal Dept representative, at least two other Group/Zonal/Sector Heads not below AGM level, and a Group Head/Head of Risk in CRM", "Any five Lending Officers and one Internal Auditor", "All SBU Executive Directors plus BCC Chairman"], ans: 1, exp: "Section 4.2.1.4 (p. 41) requires Chairman/VC, Secretary, Legal representative, >=2 Group/Zonal/Sector Heads not below AGM, and a Group Head/Head of Risk in CRM." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.4 MCC Frequency", q: "How frequently does the MCC meet for CPG policy review versus reviewing credit facility requests?", opts: ["Monthly for policy; daily for facility requests", "At least once a year for CPG policy review; bi-weekly to review and consider facility requests", "Quarterly for policy; monthly for facility requests", "Every 2 years for policy; weekly for facility requests"], ans: 1, exp: "Section 4.2.1.4 (p. 41): at least once a year for CPG policy review/direction setting, and bi-weekly for facility requests (plus special meetings at MD's instance)." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.4 MCC Exceptions", q: "In exceptional circumstances when a physical/standard MCC meeting cannot wait, how may MCC approvals be obtained?", opts: ["Verbal promise by the RM alone", "By telephone/video conference meetings or written comments and formal approval of MCC members properly captured in MCC minutes", "By automatic system approval after 48 hours", "By sign-off from Legal Department alone"], ans: 1, exp: "Section 4.2.1.4 (p. 41) permits approvals via telephone/video conference or written comments and formal approval captured in MCC minutes." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.5 CAC", q: "Under Section 4.2.1.5, within what exact arrears window is a facility classified as a delinquent 'Criticized Asset' for CAC review, and when are low-movement accounts reviewed for early warning signs?", opts: ["Arrears > 30 days but < 90 days; no movement in 15 days", "Arrears > 90 days but < 360 days; little or no movement within 30 days reviewed for early warning signs", "Arrears >= 360 days only; no movement in 60 days", "Arrears > 60 days but < 180 days; no movement in 7 days"], ans: 1, exp: "Section 4.2.1.5 (p. 41) defines delinquent Criticized Assets as arrears > 90 days and < 360 days, and reviews accounts with little/no movement within 30 days for early warning signs." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.6 CAC", q: "Who acts as Secretariat of the Criticized Assets Committee (CAC), and how often does CAC convene?", opts: ["Credit Governance Team; monthly", "Credit Risk Management Groups; at least once every quarter", "Remedial Assets Management Unit; bi-weekly", "Legal Department; annually"], ans: 1, exp: "Section 4.2.1.6 (p. 41-42): Credit Risk Management Groups act as Secretariat, and CAC convenes at least once every quarter." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.1.6 CAC", q: "Which business-side heads sit on the Criticized Assets Committee (CAC)?", opts: ["All Branch Managers nationwide", "Group Heads of business/support units with criticized assets", "Only Retail Banking North unit heads", "External debt recovery agents"], ans: 1, exp: "Section 4.2.1.6 (p. 42) includes 'Group Heads of business/support units with criticized assets'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.1 CRM Groups", q: "Which Basel rating approach is the Credit Risk Management function explicitly tasked with preparing the groundwork for under Section 4.2.2.1?", opts: ["Standardized Approach only", "Advanced Internal Ratings Based (AIRB) approach", "Basic Indicator Approach", "Zero-Risk Weight Sovereign Approach"], ans: 1, exp: "Section 4.2.2.1 (p. 42) specifies preparing the bank to move towards 'Advanced Internal Ratings Based on Basel requirements'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.2 Credit Risk Review", q: "Which unit confirms that all credit facility requests have supporting data, recommends customer site visits, investigates environmental factors, assigns risk ratings, and conducts anniversary reviews?", opts: ["Loan Monitoring Unit", "Credit Risk Review", "Project Monitoring Unit", "Credit Portfolio Management"], ans: 1, exp: "Section 4.2.2.2 (p. 43-44) lists all these duties under Credit Risk Review." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.2 Credit Admin", q: "Under Credit Administration and Documentation (p. 44), how often are breaches in collateral-related policies reported to MCC?", opts: ["Weekly", "On a monthly basis", "Quarterly", "Annually"], ans: 1, exp: "Page 44 requires reporting breaches in collateral-related policies to MCC on a monthly basis and alerting Corporate and Retail Credit Department." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.2 Credit Admin", q: "Which function audits the adequacy of security documents held in custody by Credit Administration, and at what minimum frequency?", opts: ["Group Internal Audit; annually", "Conduct and Compliance function; at least semi-annually", "Legal Department; quarterly", "External Auditors; monthly"], ans: 1, exp: "Page 44 states: 'At least semi-annually, the Conduct and Compliance function will audit the adequacy of these records'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.2 Credit Admin", q: "Before signing off a facility for availment, what two categories of documents must Credit Administration ensure are complete, and with whom does it liaise for security perfection?", opts: ["Marketing brochures and invoices; liaises with Treasury", "All due diligence documentation and security documents; liaises with Legal Department", "Tax returns and staff CVs; liaises with HR", "Call reports and budget spreads; liaises with Internal Audit"], ans: 1, exp: "Page 44 requires completeness of all due diligence and security docs before availment sign-off, liaising with Legal Department to facilitate perfection." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.3 Portfolio Mgmt", q: "To which two committees does Credit Portfolio Management provide reports on asset classification and provisioning?", opts: ["CAC and Audit Committee", "MCC and BCC", "BOD and CBN only", "EXCO and Treasury Committee"], ans: 1, exp: "Section 4.2.2.3 (p. 45) specifies ensuring asset classification and provisioning per Credit Risk Policy and providing reports to MCC and BCC." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.4 Loan Monitoring", q: "What specific checks must the Loan Monitoring unit perform DAILY and EVERY MORNING?", opts: ["Daily review of all sanctioned transactions; every morning review of debit/credit swings on borrowing OD accounts and over-line/status of overdrawn accounts", "Daily valuation of real estate; morning inspection of warehouses", "Daily audit of security vaults; morning interviews with borrowers", "Daily call with CBN; morning update of insider database"], ans: 0, exp: "Section 4.2.2.4 (p. 45) mandates a daily review of all sanctioned transactions and every-morning review of OD swings and over-line/overdrawn status." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.4 Loan Monitoring", q: "Which of the following is NOT a responsibility of Loan Monitoring under Section 4.2.2.4?", opts: ["Reviewing end use of approved loan proceeds", "Analyzing restructured accounts to expose weaknesses", "Selling perfected collaterals of recalcitrant borrowers via auction", "Reviewing financial and non-financial covenants of approved FAM"], ans: 2, exp: "Realization and sale of perfected collaterals of recalcitrant borrowers belongs to the Remedial Assets Management Unit (Sec 4.2.2.5, p. 46), not Loan Monitoring." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.5 RAMU", q: "Which function is responsible for exploring out-of-court settlements, enforcing court judgements, reviewing recovery agents/lawyers, and realizing perfected collaterals of recalcitrant borrowers?", opts: ["Legal Department", "Remedial Assets Management Unit (RAMU)", "Credit Risk Review", "On-Lending Schemes Risk Management"], ans: 1, exp: "Section 4.2.2.5 (p. 45-46) assigns all these duties to the Remedial Assets Management Unit." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.6 Legal Dept", q: "Under Section 4.2.2.6, who prepares relevant security documentation for execution by the Customer or Surety Company Secretary, and conducts formal searches over title deeds?", opts: ["Credit Administration", "Legal Department (including supervising external solicitors)", "Relationship Managers", "Project Monitoring Unit"], ans: 1, exp: "Section 4.2.2.6 (p. 46) assigns title deed suitability/searches, preparing execution docs for Customer/Surety Company Secretary, and supervising external solicitors to Legal Department." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.6 Legal Dept", q: "Which unit is responsible for preparing and issuing relevant demand notices and calling in classified facilities as appropriate?", opts: ["Loan Monitoring", "Legal Department", "Customer Experience", "Credit Governance"], ans: 1, exp: "Section 4.2.2.6 (p. 46) tasks the Legal Department with preparing/issuing demand notices and calling in classified facilities." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.7 Project Monitoring", q: "Aside from direct project facilities, what off-balance sheet facilities does the Project Monitoring Unit monitor, and why?", opts: ["Commercial Papers; to track issuer yields", "All contingent facilities (Bonds and Guarantees); to ensure performance and progressive reduction in the obligations of the Bank", "Import LCs; to verify customs duty", "FX swaps; to check settlement dates"], ans: 1, exp: "Section 4.2.2.7 (p. 46) specifies monitoring all contingent facilities (Bonds and Guarantees) to ensure performance and progressive reduction in Bank obligations." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.7 Project Monitoring", q: "What special intervention does the Project Monitoring Unit provide for 'challenged object/project financed facilities'?", opts: ["Immediate write-off without recovery", "Provision of a structured project management approach where the borrower lacks competence to complete the project/manage the asset, yet repayment depends on expected asset cash flows", "Replacing the borrower's Board of Directors with bank staff", "Converting the loan into bank equity"], ans: 1, exp: "Section 4.2.2.7 (p. 47) details this structured project management approach for challenged object/project facilities." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.7 Project Monitoring", q: "How does the Project Monitoring Unit handle technical oversight for large and specialized projects?", opts: ["Relationship managers perform engineering inspections alone", "It pre-qualifies, selects, and partners with consultants, including interpreting/transcribing the consultant's technical reports for decision-making", "It relies solely on the borrower's internal contractor reports", "It delegates all oversight to local government councils"], ans: 1, exp: "Section 4.2.2.7 (p. 47) requires pre-qualifying, selecting, and partnering with consultants and transcribing their technical reports." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.8 On-Lending", q: "What is the scope of the On-Lending Schemes Risk Management Unit under Section 4.2.2.8?", opts: ["Only retail salary loans", "Monitoring all On-lending facilities availed to customers sourced from CBN and other local and foreign development institutions, plus regulatory reporting", "Only syndicated oil & gas loans", "Managing interbank placements"], ans: 1, exp: "Section 4.2.2.8 (p. 47) covers CBN and local/foreign development institution on-lending facilities, surveillance, covenant monitoring, and regulatory reporting." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.9 ESRM", q: "Which global standards are explicitly cited under Environmental and Social Risk Management (Section 4.2.2.9)?", opts: ["Basel I and SOX", "IFC (International Finance Corporation) standards", "IFRS 17", "GAAP"], ans: 1, exp: "Section 4.2.2.9 (p. 48) requires compliance with requisite regulatory and global standards '(i.e. IFC)'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.9 ESRM", q: "For which risk categories must ESRM conduct independent audits/due diligence under Section 4.2.2.9?", opts: ["Low E&S risk facilities only", "Facilities with high and moderate E&S risks", "All retail credit card accounts", "Only government Treasury Bills"], ans: 1, exp: "Section 4.2.2.9 (p. 48) requires independent audits/due diligence on facilities with high and moderate E&S risks." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.2.9 ESRM", q: "What must ESRM confirm before sign-off for availment on applicable facilities?", opts: ["That the borrower has paid 100% cash collateral", "Suitability and completeness of all E&S due diligence documentation", "That the borrower has zero debt with other banks", "That the facility tenor is under 12 months"], ans: 1, exp: "Section 4.2.2.9 (p. 48) requires assessing and confirming suitability and completeness of all E&S due diligence documentation before sign-off for availment." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.3 Business Units", q: "When a customer-facing business unit defines its Target Market, Risk Acceptance Criteria, and Portfolio Mix (Section 4.2.3.1), whose concurrence is mandatory?", opts: ["Group Internal Audit", "Credit Risk Management", "Customer Experience", "Group Treasury"], ans: 1, exp: "Section 4.2.3.1 (p. 48) requires defining target market, RAC, and portfolio mix 'with concurrence from Credit Risk Management'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.3.1 Business Units", q: "Under Section 4.2.3.1, when may a customer-facing business unit itself APPROVE credit facility requests?", opts: ["Whenever the exposure is under N1 billion", "In accordance with the Bank's preapproved credit programs", "Only when CRM is on annual leave", "Never under any circumstances"], ans: 1, exp: "Section 4.2.3.1 (p. 49) permits customer-facing units to 'Approve credit facility requests in accordance with the Bank's preapproved credit programs'." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.3.1 RM Duties", q: "In coordinating an extension of credit from early consultation through approval to maturity (p. 49), which of the following is an explicit Relationship Manager responsibility?", opts: ["Unilaterally waiving pre-availment legal conditions", "Ensuring internal approvals are consistent with client expectations, bringing in specialists (e.g., Legal, Tax), and ensuring legal documentation is complete and consistent with internal approvals", "Auditing Credit Admin security vaults semi-annually", "Setting the bank's overall capital adequacy ratio"], ans: 1, exp: "Page 49 lists all 9 RM coordination duties, including aligning approvals with client expectations, involving Legal/Tax specialists, and verifying legal documentation completeness." },
+  { section: "Section 4: Organization, Roles & Responsibilities", sub: "4.2.3.1 Delinquency", q: "What two delinquency-related duties belong to Customer-facing Business Units under Section 4.2.3.1?", opts: ["Writing off bad debt and filing lawsuits independently", "Developing/implementing case-by-case responses to manage delinquency, and proactively identifying potential delinquency continuously to support recovery", "Passing all accounts over 15 days straight to the police", "Reversing accrued interest into income"], ans: 1, exp: "Section 4.2.3.1 (p. 49) requires developing case-by-case delinquency responses and continuously identifying potential delinquency to support CRM recovery." }
+
+  // === PASTE MORE SECTION PACKS HERE (e.g., Section 3, Section 5, Section 6, etc.) ===
+];
+
+let viewOrder = [...QUESTIONS];
+let answers = {}; // key: index in QUESTIONS -> chosen option index
+let currentFilter = 'all';
+let currentSection = 'ALL';
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+// Assign stable unique UID to every question
+QUESTIONS.forEach((q, idx) => { q._uid = idx; });
+
+function populateSections() {
+  const sel = document.getElementById('sec-select');
+  const secs = ['ALL', ...new Set(QUESTIONS.map(q => q.section))];
+  sel.innerHTML = '';
+  secs.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    const count = s === 'ALL' ? QUESTIONS.length : QUESTIONS.filter(q => q.section === s).length;
+    opt.textContent = (s === 'ALL' ? 'All Loaded Sections' : s) + ` (${count})`;
+    sel.appendChild(opt);
+  });
+}
+
+function getSectionPool() {
+  return currentSection === 'ALL' ? viewOrder : viewOrder.filter(q => q.section === currentSection);
+}
+
+function updateStats() {
+  const pool = getSectionPool();
+  const total = pool.length;
+  let ansCount = 0, okCount = 0, badCount = 0;
+  pool.forEach(q => {
+    if (answers[q._uid] !== undefined) {
+      ansCount++;
+      if (answers[q._uid] === q.ans) okCount++;
+      else badCount++;
+    }
+  });
+  const pct = ansCount ? Math.round((okCount / ansCount) * 100) : 0;
+  document.getElementById('st-total').textContent = total;
+  document.getElementById('st-ans').textContent = ansCount;
+  document.getElementById('st-ok').textContent = okCount;
+  document.getElementById('st-bad').textContent = badCount;
+  document.getElementById('st-pct').textContent = pct + '%';
+  document.getElementById('prog-bar').style.width = (total ? (ansCount / total) * 100 : 0) + '%';
+}
+
+function renderNav() {
+  const nav = document.getElementById('nav-grid');
+  nav.innerHTML = '';
+  const pool = getSectionPool();
+  pool.forEach((q, idx) => {
+    const pill = document.createElement('button');
+    pill.className = 'nav-pill';
+    pill.textContent = idx + 1;
+    if (answers[q._uid] !== undefined) {
+      pill.classList.add(answers[q._uid] === q.ans ? 'correct' : 'wrong');
+    }
+    pill.onclick = () => {
+      const el = document.getElementById('card-' + q._uid);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    nav.appendChild(pill);
+  });
+}
+
+function renderQuestions() {
+  const list = document.getElementById('q-list');
+  list.innerHTML = '';
+  const pool = getSectionPool();
+  const filtered = pool.filter(q => {
+    if (currentFilter === 'unanswered') return answers[q._uid] === undefined;
+    if (currentFilter === 'wrong') return answers[q._uid] !== undefined && answers[q._uid] !== q.ans;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="q-card"><p class="q-text">No questions match this filter in the selected view.</p></div>';
+    return;
+  }
+
+  filtered.forEach(q => {
+    const displayNum = pool.indexOf(q) + 1;
+    const chosen = answers[q._uid];
+    const isAnswered = chosen !== undefined;
+    const isRight = isAnswered && chosen === q.ans;
+
+    const card = document.createElement('article');
+    card.id = 'card-' + q._uid;
+    card.className = 'q-card' + (isAnswered ? (isRight ? ' done-correct' : ' done-wrong') : '');
+
+    const meta = document.createElement('div');
+    meta.className = 'q-meta';
+    meta.textContent = `Q${displayNum} • ${q.section} (${q.sub})`;
+    card.appendChild(meta);
+
+    const qText = document.createElement('p');
+    qText.className = 'q-text';
+    qText.textContent = q.q;
+    card.appendChild(qText);
+
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'opts';
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      if (isAnswered) {
+        btn.disabled = true;
+        if (i === q.ans) btn.classList.add('is-correct');
+        else if (i === chosen) btn.classList.add('is-wrong');
+      }
+      const lSpan = document.createElement('span');
+      lSpan.className = 'opt-letter';
+      lSpan.textContent = LETTERS[i] + '.';
+      const tSpan = document.createElement('span');
+      tSpan.textContent = opt;
+      btn.appendChild(lSpan);
+      btn.appendChild(tSpan);
+      btn.onclick = () => selectOption(q._uid, i);
+      optsDiv.appendChild(btn);
+    });
+    card.appendChild(optsDiv);
+
+    const fb = document.createElement('div');
+    fb.className = 'feedback' + (isAnswered ? (' show ' + (isRight ? 'ok' : 'bad')) : '');
+    if (isAnswered) {
+      fb.innerHTML = `<strong>${isRight ? 'Correct!' : 'Incorrect — Correct answer is ' + LETTERS[q.ans] + '.'}</strong> ${q.exp}`;
+    }
+    card.appendChild(fb);
+    list.appendChild(card);
+  });
+}
+
+function selectOption(uid, optIdx) {
+  if (answers[uid] !== undefined) return;
+  answers[uid] = optIdx;
+  updateStats();
+  renderNav();
+  renderQuestions();
+}
+
+function changeSection() {
+  currentSection = document.getElementById('sec-select').value;
+  updateStats();
+  renderNav();
+  renderQuestions();
+}
+
+function setFilter(mode, btn) {
+  currentFilter = mode;
+  document.querySelectorAll('.controls .btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuestions();
+}
+
+function shuffleView() {
+  for (let i = viewOrder.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [viewOrder[i], viewOrder[j]] = [viewOrder[j], viewOrder[i]];
+  }
+  renderNav();
+  renderQuestions();
+}
+
+function resetCurrentSection() {
+  const pool = getSectionPool();
+  pool.forEach(q => { delete answers[q._uid]; });
+  currentFilter = 'all';
+  document.getElementById('f-all').classList.add('active');
+  document.getElementById('f-un').classList.remove('active');
+  document.getElementById('f-bad').classList.remove('active');
+  updateStats();
+  renderNav();
+  renderQuestions();
+}
+
+populateSections();
+updateStats();
+renderNav();
+renderQuestions();
+</script>
+</body>
+</html>
